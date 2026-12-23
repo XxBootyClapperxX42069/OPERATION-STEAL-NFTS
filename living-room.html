@@ -158,17 +158,18 @@ const rug=piece('Shag rug',cm(245),cm(160),41.5,67,Math.PI/2);
  const g=new THREE.PlaneGeometry(w,d,120,80),q=g.attributes.position;g.rotateX(-Math.PI/2);let s=9;for(let i=0;i<q.count;i++){s=s*16807%2147483647;const e=Math.abs(q.getX(i))>w/2-.1||Math.abs(q.getZ(i))>d/2-.1;q.setY(i,e?.2:1.05+s/2147483647*.45)}
  g.computeVertexNormals();add(rug,new THREE.Mesh(g,M('#fff',{map:t,roughness:1})),0,0,0,'Pile').castShadow=false}
 
-/* IKEA SÖDERHAMN sections side by side, back on the poster wall, facing the TV. ds = depth of each 93 cm section in cm.
+/* IKEA SÖDERHAMN sections side by side, back on the poster wall, facing the TV. ds = depth of each 93 cm section in cm. One armrest on each end.
    Built with its back to -z; the last section ends up on the transom wall. */
-const lounge=(name,ds)=>{const S=cm(93),W=S*ds.length,D=cm(Math.max(...ds)),B=-D/2,H=cm(40),U=cm(14),g=piece(name,W,D,X-.8-D/2,Z-.8-W/2,-Math.PI/2);
+const lounge=(name,ds)=>{const S=cm(93),A=cm(6),W=S*ds.length+2*A,D=cm(Math.max(...ds)),B=-D/2,H=cm(40),U=cm(14),g=piece(name,W,D,X-.8-D/2,Z-.8-W/2,-Math.PI/2);
  const fa=M('#5c6066',{roughness:1}),fb=M('#6a6f77',{roughness:1}),leg=M('#8d9096',{metalness:.35,roughness:.35});
- ds.forEach((d,i)=>{const l=-W/2+i*S,e=l+S,F=B+cm(d);
+ ds.forEach((d,i)=>{const l=-W/2+A+i*S,e=l+S,F=B+cm(d);
   box(g,fa,[l+.1,U,B],[e-.1,U+4.5,F],.8);box(g,fa,[l+.1,U,B],[e-.1,cm(69),B+4],1.4);
   box(g,fb,[l+.15,U+4.3,B+4],[e-.15,H,F+.2],1.8);
   box(g,fb,[l+.6,H-.8,B+3.6],[e-.6,cm(83),B+12],3).rotation.x=-.12;
   for(const x of[l+3,e-3])for(const z of[B+3,F-3])bar(g,leg,[x,0,z],[x,U,z],1.1)});
+ for(const x of[-W/2,W/2-A])box(g,fa,[x,U,B],[x+A,cm(53),B+cm(82)],.8,'Armrest'); // 82 x 6 cm, 53 cm high
  const pil=(m,x,y,ry,s)=>{const q=add(g,new THREE.Mesh(new RoundedBoxGeometry(s,s,5.5,4,2.6),m),x,y,B+16);q.rotation.set(-.26,ry,0)};
- pil(furM,-W/2+10,H+7.2,.3,15.5);pil(M('#9c8c77',{roughness:1}),-W/2+21,H+7.7,-.12,16.5);
+ pil(furM,-W/2+A+10,H+7.2,.3,15.5);pil(M('#9c8c77',{roughness:1}),-W/2+A+21,H+7.7,-.12,16.5);
  const F=B+cm(ds[1]),G=new THREE.PlaneGeometry(22,30,36,34),q=G.attributes.position; // throw over the seat and front edge
  for(let i=0;i<q.count;i++){const u=q.getX(i),v=q.getY(i)+15,x=W/4+u+Math.sin(v*.35)*1.2,w=Math.sin(u*.9+Math.sin(v*.25)*1.5)*.5;
    if(v<19)q.setXYZ(i,x,H+1.1+w,F-18.4+v);else q.setXYZ(i,x,H+1.1-(v-19)*.8,F+1.3+w*.5)}
@@ -252,8 +253,8 @@ const half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.ro
 /* Layouts: [x, z, turn, flip] by piece. Layout 0 is where the pieces are built; null means it has no good spot and is left out. */
 const LAY=[Object.fromEntries(pieces.map(g=>[g.name,[...g.userData.home,1]])),{}];
 LAY[1]={...LAY[0],'Two chaises':null};LAY[0]['Seat + chaise']=null;
-LAY[0]['Desk chair']=[87.5,29,.1,1]; // tucked in: the two chaises leave about 20 in behind the desk
-let lay=0;const KEY=()=>'living3d.v8.'+lay;
+LAY[0]['Desk chair']=[87.5,26.8,.1,1]; // tucked in: the two chaises leave about 18 in behind the desk
+let lay=0;const KEY=()=>'living3d.v9.'+lay;
 const place=(g,v)=>{g.position.set(v[0],0,v[1]);g.rotation.y=v[2];g.scale.x=v[3]===-1?-1:1};
 const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(Object.fromEntries(pieces.map(g=>[g.name,[g.position.x,g.position.z,g.rotation.y,g.scale.x]]))))}catch(e){}};
 function setLay(n){lay=n;let s={};try{s=JSON.parse(localStorage.getItem(KEY())||'{}')}catch(e){}
