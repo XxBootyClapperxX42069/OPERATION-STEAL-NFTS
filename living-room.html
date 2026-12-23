@@ -42,7 +42,7 @@ button:focus-visible,#view:focus-visible{outline:2px solid var(--hot);outline-of
 </main>
 <footer>
   <div class="g" id="views" role="group" aria-label="Camera"><button data-v="corner" aria-pressed="true">Corner</button><button data-v="photo" aria-pressed="false">Photo</button><button data-v="desk" aria-pressed="false">Desk</button><button data-v="couch" aria-pressed="false">Couch</button><button data-v="tv" aria-pressed="false">TV</button><button data-v="top" aria-pressed="false">Top</button></div>
-  <div class="g" role="group" aria-label="Show"><button id="led" aria-pressed="true">LEDs</button><button id="day" aria-pressed="false">Lights</button><button id="dim" aria-pressed="true">Sizes</button><button id="fur" aria-pressed="true">Furniture</button><button id="rugb" aria-pressed="true">Rug</button></div>
+  <div class="g" role="group" aria-label="Show"><button id="led" aria-pressed="true">LEDs</button><button id="day" aria-pressed="false">Lights</button><button id="dim" aria-pressed="true">Sizes</button><button id="fur" aria-pressed="true">Furniture</button><button id="rugb" aria-pressed="true">Rug</button><button id="party" aria-pressed="true">Disco</button></div>
 </footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -236,6 +236,36 @@ const dl=(a,b,label,est,dy=0)=>{const col=est?'#d9c4a8':'#ffffff',A=new THREE.Ve
 const y=H+2;
 dl([0,y,0],[C,y,0],'10′'); dl([C,y,0],[C,y,F],'29½″',false,-15); dl([C,y,F],[X,y,F],'24″',false,15); dl([X,y,F],[X,y,Z],'about 7′ 6″',true); dl([13,1,0],[13,1,Z],'10′ deep'); dl([X0,y,Z],[X,y,Z],'8′ 7″'); dl([0,0,1],[0,H,1],'about 9′',true);
 
+/* Floor to ceiling pole, 45 mm, and a 12 in mirror ball hung at head-clearing height. Placeholder sizes, not a product. */
+const pole=piece('Dance pole',11,11,28,92);
+{const ch=M('#f4f6fb',{metalness:.2,roughness:.12,emissive:'#8f94a8',emissiveIntensity:.35}),cy=(a,b,h,y,n)=>add(pole,new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,32),ch),0,y,0,n);
+ cy(.89,.89,H,H/2,'Pole');cy(5,5.5,.9,1.6,'Base');cy(1.7,2.4,3,3.4);cy(5.5,5,.9,H-.45,'Ceiling plate');cy(2.4,1.7,3,H-2.4)}
+const disco=piece('Disco ball',12,12,62,46),spin=new THREE.Group(),BY=H-13;
+{const t=tex(512,256,(c,w,h)=>{let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#3a3b44';c.fillRect(0,0,w,h);
+  for(let y=0;y<16;y++)for(let x=0;x<32;x++){const v=r(),l=110+v*140|0;c.fillStyle=v>.9?'#ff9fb0':v>.82?'#a9b8ff':`rgb(${l},${l},${l+5})`;c.fillRect(x*16+1,y*16+1,14,14)}});t.magFilter=THREE.NearestFilter;
+ add(disco,new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,1.2,20),steel),0,H-.6,0,'Motor');bar(disco,steel,[0,BY+6,0],[0,H-1,0],.25);
+ spin.position.y=BY;disco.add(spin);add(spin,new THREE.Mesh(new THREE.SphereGeometry(6,32,16),M('#fff',{map:t,emissive:'#fff',emissiveMap:t,emissiveIntensity:.35,roughness:.2,flatShading:true})),0,0,0,'Mirror ball');
+ disco.traverse(o=>{o.castShadow=false})}
+/* Reflected dots: one ray per mirror, stopped at the shell. Dots go away with the wall they land on. */
+const dots=new THREE.InstancedMesh(new THREE.CircleGeometry(1,16),new THREE.MeshBasicMaterial({transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}),260);
+dots.name='Disco dots';dots.frustumCulled=false;scene.add(dots);
+const rays=[...Array(dots.count)].map((_,i)=>{const y=1-2*(i+.5)/dots.count,a=i*2.39996,q=Math.sqrt(1-y*y);dots.setColorAt(i,new THREE.Color(['#ffffff','#ffd9c2','#ff8fa6','#b9c2ff'][i*7%4]));return[q*Math.cos(a),y,q*Math.sin(a)]});
+const dO=new THREE.Object3D(),dN=new THREE.Vector3(),dZ=new THREE.Vector3(0,0,1);let party=true;
+function sparkle(){dots.visible=party&&furn.visible&&disco.visible;if(!dots.visible)return;
+ const x0=disco.position.x,z0=disco.position.z,c=Math.cos(spin.rotation.y),s=Math.sin(spin.rotation.y);
+ rays.forEach(([a,dy,b],i)=>{const dx=a*c+b*s,dz=b*c-a*s;let t=1e9,g=null;
+  const hit=(k,n,w)=>{if(k>.01&&k<t){t=k;dN.set(...n);g=w}};
+  if(dx<0)hit(-x0/dx,[1,0,0],stub);else hit((X-x0)/dx,[-1,0,0],pw);
+  if(dz<0)hit(-z0/dz,[0,0,1],win);else hit((Z-z0)/dz,[0,0,-1],tw);
+  if(dy<0)hit(-BY/dy,[0,1,0],room);else hit((H-BY)/dy,[0,-1,0],ceil);
+  let k=(C-x0)/dx;if(dx>0&&x0<C&&z0+dz*k<F)hit(k,[-1,0,0],col);
+  k=(F-z0)/dz;if(dz<0&&z0>F&&x0+dx*k>C)hit(k,[0,0,1],col);
+  const x=x0+dx*t,y=BY+dy*t,z=z0+dz*t;let ok=g.visible;
+  if(g===stub&&z>EST.stub)ok=media.visible&&!(z<EST.niche[1]?y>EST.shelf&&y<EST.nicheTop:y>34&&y<76); // open niche and counter
+  if(g===tw&&(x<X0||(x>T[0]&&x<T[1]&&y>T[2]&&y<T[3])))ok=false;
+  dO.position.set(x,y,z).addScaledVector(dN,g===win?1:.9);dO.quaternion.setFromUnitVectors(dZ,dN);dO.scale.setScalar(ok?.7+t*.009:0);dO.updateMatrix();dots.setMatrixAt(i,dO.matrix)});
+ dots.instanceMatrix.needsUpdate=true}
+
 /* ---------- Camera views ---------- */
 const V={corner:{p:[-120,205,225],t:[76,30,56],f:42},photo:{p:[11.3,61,113],t:[81.3,29.4,40],f:84,roll:1},desk:{p:[46,64,92],t:[90,34,4],f:66},couch:{p:[22,64,34],t:[122,20,82],f:62},tv:{p:[124,47,72],t:[-10,36,50],f:58},top:{p:[72,370,61],t:[72,0,60],f:34}};
 let fly=null;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -246,7 +276,7 @@ function go(n,now){hint.hidden=n!=='corner';document.querySelectorAll('[data-v]'
   if(now||still){cam.position.copy(e.p);ctl.target.copy(e.t);cam.fov=e.f;cam.updateProjectionMatrix();fly=null}else fly={s:performance.now(),p:cam.position.clone(),t:ctl.target.clone(),f:cam.fov,e}}
 $('views').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
 const tog=(id,fn)=>$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on)};
-tog('led',v=>{led=v;light()});tog('day',v=>{day=v;light()});tog('dim',v=>{dimG.visible=v;$('tags').hidden=!v});tog('rugb',v=>{rug.visible=v;if(cur===rug)pick(null)});tog('fur',v=>{furn.visible=v;pick(null)});
+tog('led',v=>{led=v;light()});tog('day',v=>{day=v;light()});tog('dim',v=>{dimG.visible=v;$('tags').hidden=!v});tog('rugb',v=>{rug.visible=v;if(cur===rug)pick(null)});tog('party',v=>{party=v});tog('fur',v=>{furn.visible=v;pick(null)});
 
 /* ---------- Move furniture ---------- */
 const half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.rotation.y)),{w,d}=g.userData;return[(w*c+d*s)/2,(w*s+d*c)/2]};
@@ -290,6 +320,7 @@ R.setAnimationLoop(now=>{
   if(fly){let k=Math.min(1,(now-fly.s)/900);k=k<0?0:k*k*(3-2*k);cam.position.lerpVectors(fly.p,fly.e.p,k);ctl.target.lerpVectors(fly.t,fly.e.t,k);cam.fov=fly.f+(fly.e.f-fly.f)*k;cam.updateProjectionMatrix();if(k===1)fly=null}
   ctl.update();
   walls.forEach(([g,see])=>g.visible=see(cam.position));
+  if(party&&!still)spin.rotation.y=now*.00025;sparkle();
   R.render(scene,cam);
   if(dimG.visible){const w=canvas.clientWidth,h=canvas.clientHeight;tags.forEach(([e,p,dy])=>{tmp.copy(p).project(cam);const ok=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1;e.style.visibility=ok?'':'hidden';if(ok)e.style.transform=`translate(${(tmp.x+1)*w/2}px,${(1-tmp.y)*h/2+dy}px) translate(-50%,-50%)`})}
 });
