@@ -37,7 +37,7 @@ button:focus-visible,#view:focus-visible{outline:2px solid var(--hot);outline-of
 <main>
   <canvas id="view" tabindex="0" aria-label="3D model of the living room. Drag to orbit, pinch or scroll to zoom, drag furniture to move it."></canvas>
   <div id="tags"></div>
-  <header><h1>Living room</h1><p id="hint">Loading the 3D engine…</p><div class="g" id="lays" role="group" aria-label="Layout"><button data-l="0" aria-pressed="false">Desk on window</button><button data-l="1" aria-pressed="true">Desk turned</button></div></header>
+  <header><h1>Living room</h1><p id="hint">Loading the 3D engine…</p><div class="g" id="lays" role="group" aria-label="Layout"><button data-l="0" aria-pressed="true">Desk on window</button><button data-l="1" aria-pressed="false">Desk turned</button></div></header>
   <div id="sel" hidden><div><b id="sn"></b><small id="ss"></small></div><button id="flip">Flip</button><button id="rot">Rotate</button><button id="put">Put back</button></div>
 </main>
 <footer>
@@ -250,13 +250,13 @@ const half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.ro
 /* Layouts: [x, z, turn, flip] by piece. Layout 0 is where the pieces are built; null means it has no good spot and is left out. */
 const LAY=[Object.fromEntries(pieces.map(g=>[g.name,[...g.userData.home,1]])),{}];
 LAY[1]={...LAY[0],'Desk':[C-12.7,34,-Math.PI/2,1],'Desk chair':[83.5,36,-Math.PI/2+.1,1],'KIVIK couch + chaise':[...sofa.userData.home,-1],'Mirage coffee table':null};
-let lay=1;const KEY=()=>'living3d.v6.'+lay;
+let lay=0;const KEY=()=>'living3d.v6.'+lay;
 const place=(g,v)=>{g.position.set(v[0],0,v[1]);g.rotation.y=v[2];g.scale.x=v[3]===-1?-1:1};
 const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(Object.fromEntries(pieces.map(g=>[g.name,[g.position.x,g.position.z,g.rotation.y,g.scale.x]]))))}catch(e){}};
 function setLay(n){lay=n;let s={};try{s=JSON.parse(localStorage.getItem(KEY())||'{}')}catch(e){}
   pieces.forEach(g=>{const h=LAY[n][g.name],v=s[g.name];g.userData.out=!h;g.visible=!!h&&(g!==rug||$('rugb').getAttribute('aria-pressed')==='true');if(h)place(g,Array.isArray(v)&&v.every(Number.isFinite)?v:h)});
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===n))}
-setLay(1);$('lays').onclick=e=>{const n=e.target.dataset.l;if(n){pick(null);setLay(+n);if(cv==='desk')go('desk')}};
+setLay(0);$('lays').onclick=e=>{const n=e.target.dataset.l;if(n){pick(null);setLay(+n);if(cv==='desk')go('desk')}};
 function clamp(g){const[a,b]=half(g);let x=Math.min(X-a,Math.max(a,g.position.x)),z=Math.min(Z-b,Math.max(b,g.position.z));
   if(x+a>C&&z-b<F){const dx=x+a-C,dz=F-(z-b);if(dx<dz)x-=dx;else z+=dz} // stay out of the column
   g.position.x=x;g.position.z=z}
