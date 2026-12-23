@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living room 3D</title>
-<meta name="claude:search" content="Interactive to-scale 3D model of an apartment living room with a grey sectional, glass coffee table, shag rug, L desk, monitors and red LED lighting. Orbit and zoom, switch camera views, show measurements, drag and rotate furniture. A dark room planner or dollhouse view.">
+<meta name="claude:search" content="Interactive to-scale 3D model of an apartment living room with a grey sectional, glass coffee table, shag rug, two desks, monitors and red LED lighting. Orbit and zoom, switch camera views, show measurements, drag and rotate furniture. A dark room planner or dollhouse view.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Outfit:wght@400;500;600&display=swap">
 <style>
 /* One screen: the model fills everything; title floats top left, controls sit at the thumb. */
@@ -40,7 +40,7 @@ button:focus-visible,#view:focus-visible{outline:2px solid var(--hot);outline-of
   <div id="sel" hidden><div><b id="sn"></b><small id="ss"></small></div><button id="flip">Flip</button><button id="rot">Rotate</button><button id="put">Put back</button></div>
 </main>
 <footer>
-  <div class="g" id="views" role="group" aria-label="Camera"><button data-v="corner" aria-pressed="true">Corner</button><button data-v="photo" aria-pressed="false">Photo</button><button data-v="desk" aria-pressed="false">Desk</button><button data-v="top" aria-pressed="false">Top</button></div>
+  <div class="g" id="views" role="group" aria-label="Camera"><button data-v="corner" aria-pressed="true">Corner</button><button data-v="photo" aria-pressed="false">Photo</button><button data-v="desk" aria-pressed="false">Desk</button><button data-v="couch" aria-pressed="false">Couch</button><button data-v="top" aria-pressed="false">Top</button></div>
   <div class="g" role="group" aria-label="Show"><button id="led" aria-pressed="true">LEDs</button><button id="day" aria-pressed="false">Lights</button><button id="dim" aria-pressed="true">Sizes</button><button id="fur" aria-pressed="true">Furniture</button><button id="rugb" aria-pressed="true">Rug</button></div>
 </footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -134,14 +134,14 @@ const piece=(name,w,d,x,z,ry=0)=>{const g=new THREE.Group();g.name=name;g.positi
 /* New pieces: maker's sizes in cm, converted. Couch and chaise join into one L, arms at both ends. */
 const cm=v=>v/2.54, SW=cm(280), SD=cm(163), LD=cm(95), SH=cm(83), CW=cm(90), ARM=8.1;
 const dk=M('#74777f',{roughness:1}), dk2=M('#81848d',{roughness:1});
-const rug=piece('Shag rug',cm(245),cm(160),49,53.5);
+const rug=piece('Shag rug',cm(245),cm(160),95.4,67.8);
 {const w=cm(245),d=cm(160),t=tex(512,512,(c,W,H)=>{let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#4d4e53';c.fillRect(0,0,W,H);c.lineWidth=2;
    for(let i=0;i<15000;i++){const x=r()*W,y=r()*H,v=50+r()*70|0;c.strokeStyle=`rgb(${v},${v+1},${v+5})`;c.beginPath();c.moveTo(x,y);c.lineTo(x+r()*12-6,y+r()*12-6);c.stroke()}});
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);box(rug,M('#3e3f44'),[-w/2+.5,0,-d/2+.5],[w/2-.5,.9,d/2-.5]);
  const g=new THREE.PlaneGeometry(w,d,120,80),q=g.attributes.position;g.rotateX(-Math.PI/2);let s=9;for(let i=0;i<q.count;i++){s=s*16807%2147483647;const e=Math.abs(q.getX(i))>w/2-.1||Math.abs(q.getZ(i))>d/2-.1;q.setY(i,e?.2:1.05+s/2147483647*.45)}
  g.computeVertexNormals();add(rug,new THREE.Mesh(g,M('#fff',{map:t,roughness:1})),0,0,0,'Pile').castShadow=false}
 
-const sofa=piece('KIVIK couch + chaise',SW,SD,SW/2+1,SD/2+.8); // back to the window, chaise away from the desk
+const sofa=piece('KIVIK couch + chaise',SW,SD,X-.8-SW/2,Z-.8-SD/2,Math.PI); // in the nook: back to the transom wall, chaise along the poster wall
 {const L=-SW/2,Rr=SW/2,B=-SD/2,F1=B+LD,c0=L+ARM,c1=c0+CW,mid=(c1+Rr-ARM)/2;
  box(sofa,dk,[c0,1.5,B],[c1,11.5,SD/2],.8);box(sofa,dk,[c1,1.5,B],[Rr-ARM,11.5,F1],.8);box(sofa,dk,[L,1.5,B],[Rr,25,B+7],1.4);
  box(sofa,dk,[L,1.5,B],[c0,23,F1],1.2);box(sofa,dk,[Rr-ARM,1.5,B],[Rr,23,F1],1.2);
@@ -156,36 +156,41 @@ const sofa=piece('KIVIK couch + chaise',SW,SD,SW/2+1,SD/2+.8); // back to the wi
  g.computeVertexNormals();add(sofa,new THREE.Mesh(g,M('#dcc9c4',{side:THREE.DoubleSide,roughness:1})),0,0,0,'Throw').receiveShadow=false;
  box(sofa,M('#c3202b',{roughness:.4}),[mid-12,17.8,F1-10],[mid-7,19.5,F1-6],.8,'Controller')}
 
-const table=piece('Mirage coffee table',cm(120),cm(60),69.2,62.2);
+const table=piece('Mirage coffee table',cm(120),cm(60),74.5,48.2);
 {const w=cm(120)/2,d=cm(60)/2,h=cm(44.5),ss=M('#d5d7dc',{metalness:.35,roughness:.2}),gl=M('#bfe0dc',{transparent:true,opacity:.32,roughness:.05,metalness:.1});
  box(table,gl,[-w,h-.5,-d],[w,h,d],.15,'Glass top').castShadow=false;
  for(const i of[-1,1]){for(const j of[-1,1])bar(table,ss,[i*(w-2),0,j*(d-2)],[i*(w-2),h-.5,j*(d-2)],1.4);
   bar(table,ss,[i*(w-2),h-1.2,-d+2],[i*(w-2),h-1.2,d-2],1.3);bar(table,ss,[i*(w-2),.7,-d+2],[i*(w-2),.7,d-2],1.3);bar(table,ss,[-w+2,h-1.2,i*(d-2)],[w-2,h-1.2,i*(d-2)],1.3)}}
 
-const desk=piece('L desk',65,61.5,111.5,78.75); // corner sits in the poster wall / transom wall corner
-{const x=v=>v-111.5,z=v=>v-78.75,t=[28,29.2];
- box(desk,black,[x(120),t[0],z(48)],[x(144),t[1],z(109.5)],.3); box(desk,black,[x(79),t[0],z(86)],[x(120),t[1],z(109.5)],.3);
- for(const q of[52,104])  {bar(desk,black,[x(133),0,z(q)],[x(133),28,z(q)],2.2);bar(desk,black,[x(121),1,z(q)],[x(143),1,z(q)],2)}
- bar(desk,black,[x(83),0,z(104)],[x(83),28,z(104)],2.4);bar(desk,black,[x(83),1,z(88)],[x(83),1,z(108.5)],2);bar(desk,black,[x(83),12,z(104)],[x(83),28,z(89)],1.8);
- box(desk,black,[x(140),14,z(52)],[x(141),23,z(104)]);
+/* The old L desk, split into two straight desks along the window. Parts keep the coordinates of the old L,
+   and each half is turned as a group to face the window. */
+const half2=(name,w,d,x,z,ox,oz,turn)=>{const g=piece(name,w,d,x,z),i=new THREE.Group();i.rotation.y=turn;g.add(i);return{i,x:v=>v-ox,z:v=>v-oz}};
+const main=half2('Main desk',61.5,24,33.8,13.5,132,78.75,Math.PI/2), side=half2('Side desk',41,23.5,85.6,13.2,99.5,97.75,Math.PI);
+{const t=[28,29.2];let desk=main.i,x=main.x,z=main.z;
+ box(desk,black,[x(120),t[0],z(48)],[x(144),t[1],z(109.5)],.3);
+ for(const q of[52,105.5]){bar(desk,black,[x(133),0,z(q)],[x(133),28,z(q)],2.2);bar(desk,black,[x(121),1,z(q)],[x(143),1,z(q)],2)}
+ box(desk,black,[x(140),14,z(52)],[x(141),23,z(105)]);
  const mon=(w,h,px,pz,y,ry,m=black,curve=0)=>{const g=new THREE.Group();g.position.set(x(px),y,z(pz));g.rotation.y=ry;desk.add(g); // screen faces local +z
    if(curve){const r=70,a=w/r,G=new THREE.CylinderGeometry(r,r,h,40,1,true,Math.PI-a/2,a);const s=new THREE.Mesh(G,Object.assign(screen.clone(),{side:THREE.DoubleSide}));add(g,s,0,0,r+.6);const b=new THREE.Mesh(new THREE.CylinderGeometry(r+1.6,r+1.6,h+1,40,1,true,Math.PI-a/2,a),Object.assign(m.clone(),{side:THREE.DoubleSide}));add(g,b,0,0,r+.9);box(g,m,[-w/2,-h/2-1,3],[w/2,-h/2,5.2])}
    else{box(g,m,[-w/2,-h/2,-.9],[w/2,h/2,.9],.4);const s=new THREE.Mesh(new THREE.PlaneGeometry(w-.8,h-.8),screen);add(g,s,0,0,1)}
    box(g,black,[-1,-y+29,-4],[1,0,-2]);box(g,black,[-4.5,-y+29,-6],[4.5,-y+29.6,0],.2);return g};
  mon(14,23.5,134,53,42,-1.42); mon(31.5,13.5,137,76.5,39.5,-Math.PI/2,white,1); mon(14,23.5,131,98,43.5,-2.05);
  const lit=t=>{const s=mon(...t).children.at(-3);s.material=new THREE.MeshStandardMaterial({color:'#000',emissive:'#fff',emissiveIntensity:.55,emissiveMap:ui})};
+ desk=side.i;x=side.x;z=side.z;
+ box(desk,black,[x(79),t[0],z(86)],[x(120),t[1],z(109.5)],.3);
+ for(const q of[83,116]){bar(desk,black,[x(q),0,z(99)],[x(q),28,z(99)],2.2);bar(desk,black,[x(q),1,z(87)],[x(q),1,z(108.5)],2)}
  const ui=tex(480,270,(c,w,h)=>{c.fillStyle='#23262d';c.fillRect(0,0,w,h);c.fillStyle='#343944';c.fillRect(0,0,70,h);let s=5;for(let i=0;i<18;i++){s=s*73%101;c.fillStyle=i%4?'#8a8f9b':'#c9a35d';c.fillRect(90,16+i*13,80+s*2.4,4)}});
- lit([21.5,13,115,104,41.5,Math.PI-.05]); lit([21.5,13,93,102.5,41.5,Math.PI+.12]);
- box(desk,M('#eab8c0'),[x(121.5),29.2,z(63)],[x(127),30.5,z(80)],.4,'Keyboard'); box(desk,black,[x(104),29.2,z(89)],[x(109),30.3,z(103)],.4);
+ lit([21.5,13,110.5,104,41.5,Math.PI-.05]); lit([21.5,13,88.5,103,41.5,Math.PI+.12]);
+ box(main.i,M('#eab8c0'),[main.x(121.5),29.2,main.z(68)],[main.x(127),30.5,main.z(85)],.4,'Keyboard'); box(desk,black,[x(104),29.2,z(89)],[x(109),30.3,z(103)],.4);
  box(desk,black,[x(97.5),29.2,z(88)],[x(100.5),40,z(97)],.6,'Black box'); box(desk,M('#cfd3d6',{transparent:true,opacity:.6,roughness:.2}),[x(85),29.2,z(90)],[x(95),31.4,z(97)],.6,'Plastic tray');box(desk,white,[x(88),29.2,z(87)],[x(90.4),30.1,z(89)],.4,'Earbuds')}
 
-const chair=piece('Desk chair',26,26,111,66,-Math.PI/2+.25); // faces local -z rotated to the desk
+const chair=piece('Desk chair',26,26,33,38.5,.2); // faces local -z rotated to the desk
 {for(let i=0;i<5;i++){const a=i*1.2566;bar(chair,black,[0,4,0],[Math.sin(a)*12,2.6,Math.cos(a)*12],1.5);add(chair,new THREE.Mesh(new THREE.SphereGeometry(1.4,12,8),black),Math.sin(a)*12,1.4,Math.cos(a)*12)}
  bar(chair,steel,[0,4,0],[0,16,0],1.8);box(chair,black,[-10,16,-10],[10,19,10],1.4);box(chair,grey,[-10.6,17,1],[10.6,20.5,11],1.5);
  const b=box(chair,grey,[-10,18,9],[10,43,14],2.4);b.rotation.x=.12;box(chair,grey,[-9,4,11.5],[9,24,14.5],1.4);
  for(const s of[-1,1]){bar(chair,black,[s*11.5,17,2],[s*11.5,26,2],1.3);box(chair,black,[s*11.5-1.6,26,-6],[s*11.5+1.6,27.4,5],.6)}}
 
-const can=piece('Garbage can',11,11,71.5,101);
+const can=piece('Garbage can',11,11,113.5,8);
 add(can,new THREE.Mesh(new THREE.CylinderGeometry(5.5,5,13,32,1,true),Object.assign(steel.clone(),{side:THREE.DoubleSide})),0,6.5,0);add(can,new THREE.Mesh(new THREE.CylinderGeometry(5.2,5,1,32),black),0,8,0);
 
 /* ---------- Light ---------- */
@@ -211,7 +216,7 @@ const y=H+2;
 dl([0,y,0],[C,y,0],'10′'); dl([C,y,0],[C,y,F],'29½″',false,-15); dl([C,y,F],[X,y,F],'24″',false,15); dl([X,y,F],[X,y,Z],'6′ 8″'); dl([X0,y,Z],[X,y,Z],'8′ 7″'); dl([0,0,1],[0,H,1],'about 8′ 6″',true);
 
 /* ---------- Camera views ---------- */
-const V={corner:{p:[-120,205,225],t:[80,30,48],f:38},photo:{p:[11.3,59.8,104.6],t:[81.3,29.4,40],f:84,roll:1},desk:{p:[58,66,46],t:[132,36,84],f:68},top:{p:[72,360,56],t:[72,0,54.75],f:34}};
+const V={corner:{p:[-120,205,225],t:[80,30,48],f:38},photo:{p:[11.3,59.8,104.6],t:[81.3,29.4,40],f:84,roll:1},desk:{p:[66,62,92],t:[50,32,4],f:66},couch:{p:[8,70,14],t:[104,18,82],f:62},top:{p:[72,360,56],t:[72,0,54.75],f:34}};
 let fly=null;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fit(v){const a=cam.aspect,p=new THREE.Vector3(...v.p),t=new THREE.Vector3(...v.t);let f=v.f;
   if(v===V.corner||v===V.top)p.sub(t).multiplyScalar(Math.max(1,(v===V.top?1.25:1.12)/a)).add(t); else if(a<1.33)f=Math.min(98,2*Math.atan(Math.tan(f*Math.PI/360)*Math.min(1.33/a,1.35))*180/Math.PI);
@@ -223,7 +228,7 @@ const tog=(id,fn)=>$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('
 tog('led',v=>{led=v;light()});tog('day',v=>{day=v;light()});tog('dim',v=>{dimG.visible=v;$('tags').hidden=!v});tog('rugb',v=>{rug.visible=v;if(cur===rug)pick(null)});tog('fur',v=>{furn.visible=v;pick(null)});
 
 /* ---------- Move furniture ---------- */
-const KEY='living3d.v1',half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.rotation.y)),{w,d}=g.userData;return[(w*c+d*s)/2,(w*s+d*c)/2]};
+const KEY='living3d.v2',half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.rotation.y)),{w,d}=g.userData;return[(w*c+d*s)/2,(w*s+d*c)/2]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(pieces.map(g=>[g.name,[g.position.x,g.position.z,g.rotation.y,g.scale.x]]))))}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');pieces.forEach(g=>{const v=s[g.name];if(Array.isArray(v)&&v.every(Number.isFinite)){g.position.set(v[0],0,v[1]);g.rotation.y=v[2];if(v[3]===-1)g.scale.x=-1}})}catch(e){}
 function clamp(g){const[a,b]=half(g);let x=Math.min(X-a,Math.max(a,g.position.x)),z=Math.min(Z-b,Math.max(b,g.position.z));
