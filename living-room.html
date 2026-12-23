@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living room 3D</title>
-<meta name="claude:search" content="Interactive to-scale 3D model of an apartment living room with a dark grey loveseat and footstool, glass coffee table, shag rug, desk, monitors, TV wall and red LED lighting. Orbit and zoom, switch camera views, show measurements, drag and rotate furniture. A dark room planner or dollhouse view.">
+<meta name="claude:search" content="Interactive to-scale 3D model of an apartment living room with a deep dark grey lounge sofa, glass coffee table, shag rug, desk, monitors, TV wall and red LED lighting. Orbit and zoom, switch camera views, show measurements, drag and rotate furniture. A dark room planner or dollhouse view.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Outfit:wght@400;500;600&display=swap">
 <style>
 /* One screen: the model fills everything; title floats top left, controls sit at the thumb. */
@@ -37,7 +37,7 @@ button:focus-visible,#view:focus-visible{outline:2px solid var(--hot);outline-of
 <main>
   <canvas id="view" tabindex="0" aria-label="3D model of the living room. Drag to orbit, pinch or scroll to zoom, drag furniture to move it."></canvas>
   <div id="tags"></div>
-  <header><h1>Living room</h1><p id="hint">Loading the 3D engine…</p><div class="g" id="lays" role="group" aria-label="Layout"><button data-l="0" aria-pressed="true">KIVIK + footstool</button><button data-l="1" aria-pressed="false">JYSK sectional</button></div></header>
+  <header><h1>Living room</h1><p id="hint">Loading the 3D engine…</p><div class="g" id="lays" role="group" aria-label="Layout"><button data-l="0" aria-pressed="true">Two chaises</button><button data-l="1" aria-pressed="false">Seat + chaise</button></div></header>
   <div id="sel" hidden><div><b id="sn"></b><small id="ss"></small></div><button id="flip">Flip</button><button id="rot">Rotate</button><button id="put">Put back</button></div>
 </main>
 <footer>
@@ -151,7 +151,6 @@ const piece=(name,w,d,x,z,ry=0)=>{const g=new THREE.Group();g.name=name;g.positi
 
 /* New pieces: maker's sizes in cm, converted. Couch and chaise join into one L, arms at both ends. */
 const cm=v=>v/2.54;
-const dk=M('#74777f',{roughness:1}), dk2=M('#81848d',{roughness:1});
 const rug=piece('Shag rug',cm(245),cm(160),41.5,67,Math.PI/2);
 {const w=cm(245),d=cm(160),t=tex(512,512,(c,W,H)=>{let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#4d4e53';c.fillRect(0,0,W,H);c.lineWidth=2;
    for(let i=0;i<15000;i++){const x=r()*W,y=r()*H,v=50+r()*70|0;c.strokeStyle=`rgb(${v},${v+1},${v+5})`;c.beginPath();c.moveTo(x,y);c.lineTo(x+r()*12-6,y+r()*12-6);c.stroke()}});
@@ -159,27 +158,23 @@ const rug=piece('Shag rug',cm(245),cm(160),41.5,67,Math.PI/2);
  const g=new THREE.PlaneGeometry(w,d,120,80),q=g.attributes.position;g.rotateX(-Math.PI/2);let s=9;for(let i=0;i<q.count;i++){s=s*16807%2147483647;const e=Math.abs(q.getX(i))>w/2-.1||Math.abs(q.getZ(i))>d/2-.1;q.setY(i,e?.2:1.05+s/2147483647*.45)}
  g.computeVertexNormals();add(rug,new THREE.Mesh(g,M('#fff',{map:t,roughness:1})),0,0,0,'Pile').castShadow=false}
 
-/* One builder for every couch. SW x SD overall, LD seat-part depth, CW chaise width (0 = plain loveseat).
-   Built with its back to -z and the chaise at -x. */
-const couch=(name,SW,SD,LD,SH,CW,ARM,dk,dk2,x,z)=>{const sofa=piece(name,SW,SD,x,z,-Math.PI/2);
-const L=-SW/2,Rr=SW/2,B=-SD/2,F1=B+LD,c0=L+ARM,c1=c0+CW,mid=(c1+Rr-ARM)/2;
- if(CW)box(sofa,dk,[c0,1.5,B],[c1,11.5,SD/2],.8);box(sofa,dk,[c1,1.5,B],[Rr-ARM,11.5,F1],.8);box(sofa,dk,[L,1.5,B],[Rr,25,B+7],1.4);
- box(sofa,dk,[L,1.5,B],[c0,23,F1],1.2);box(sofa,dk,[Rr-ARM,1.5,B],[Rr,23,F1],1.2);
- if(CW)box(sofa,dk2,[c0+.2,11.5,B+7],[c1-.2,17.7,SD/2],1.7);
- for(const[u,v]of[[c1,mid],[mid,Rr-ARM]])box(sofa,dk2,[u+.2,11.5,B+7],[v-.2,17.7,F1+.3],1.7);
- for(const[u,v]of[...(CW?[[c0,c1]]:[]),[c1,mid],[mid,Rr-ARM]])box(sofa,dk2,[u+.3,16.5,B+5.5],[v-.3,SH,B+15.5],3).rotation.x=-.12;
- const pil=(m,x,y,ry,s)=>{const q=add(sofa,new THREE.Mesh(new RoundedBoxGeometry(s,s,5.5,4,2.6),m),x,y,B+18.5);q.rotation.set(-.26,ry,0)};
- pil(furM,c0+9,25,.3,15.5);pil(M('#9c8c77',{roughness:1}),c0+20,25.5,-.12,16.5);
- const g=new THREE.PlaneGeometry(22,30,36,34),q=g.attributes.position; // throw over the seat and front edge
- for(let i=0;i<q.count;i++){const u=q.getX(i),v=q.getY(i)+15,x=(mid+Rr-ARM)/2+u+Math.sin(v*.35)*1.2,w=Math.sin(u*.9+Math.sin(v*.25)*1.5)*.5;
-   if(v<19)q.setXYZ(i,x,19+w,F1-18.4+v);else q.setXYZ(i,x,19-(v-19)*1.2,F1+1.3+w*.5)}
- g.computeVertexNormals();add(sofa,new THREE.Mesh(g,M('#dcc9c4',{side:THREE.DoubleSide,roughness:1})),0,0,0,'Throw').receiveShadow=false;
- box(sofa,M('#c3202b',{roughness:.4}),[mid-12,17.8,F1-10],[mid-7,19.5,F1-6],.8,'Controller');return sofa};
-const inX=d=>X-.8-d/2, inZ=w=>Z-.8-w/2; // back on the poster wall, end on the transom wall, facing the TV
-const love=couch('KIVIK loveseat',cm(190),cm(95),cm(95),cm(83),0,8.1,dk,dk2,inX(cm(95)),inZ(cm(190)));
-const foot=piece('KIVIK footstool',cm(70),cm(90),X-.8-cm(95)-.4-cm(35),inZ(cm(90)));
-box(foot,dk,[-cm(35),1.5,-cm(45)],[cm(35),11.5,cm(45)],.8);box(foot,dk2,[-cm(35)+.2,11.5,-cm(45)+.2],[cm(35)-.2,cm(43),cm(45)-.2],1.7);
-const jy=couch('JYSK FALSLEV',85.2,58.6,33,30.7,27,5.5,M('#8b8d92',{roughness:1}),M('#989a9f',{roughness:1}),inX(58.6),inZ(85.2));
+/* IKEA SÖDERHAMN sections side by side, back on the poster wall, facing the TV. ds = depth of each 93 cm section in cm.
+   Built with its back to -z; the last section ends up on the transom wall. */
+const lounge=(name,ds)=>{const S=cm(93),W=S*ds.length,D=cm(Math.max(...ds)),B=-D/2,H=cm(40),U=cm(14),g=piece(name,W,D,X-.8-D/2,Z-.8-W/2,-Math.PI/2);
+ const fa=M('#5c6066',{roughness:1}),fb=M('#6a6f77',{roughness:1}),leg=M('#8d9096',{metalness:.35,roughness:.35});
+ ds.forEach((d,i)=>{const l=-W/2+i*S,e=l+S,F=B+cm(d);
+  box(g,fa,[l+.1,U,B],[e-.1,U+4.5,F],.8);box(g,fa,[l+.1,U,B],[e-.1,cm(69),B+4],1.4);
+  box(g,fb,[l+.15,U+4.3,B+4],[e-.15,H,F+.2],1.8);
+  box(g,fb,[l+.6,H-.8,B+3.6],[e-.6,cm(83),B+12],3).rotation.x=-.12;
+  for(const x of[l+3,e-3])for(const z of[B+3,F-3])bar(g,leg,[x,0,z],[x,U,z],1.1)});
+ const pil=(m,x,y,ry,s)=>{const q=add(g,new THREE.Mesh(new RoundedBoxGeometry(s,s,5.5,4,2.6),m),x,y,B+16);q.rotation.set(-.26,ry,0)};
+ pil(furM,-W/2+10,H+7.2,.3,15.5);pil(M('#9c8c77',{roughness:1}),-W/2+21,H+7.7,-.12,16.5);
+ const F=B+cm(ds[1]),G=new THREE.PlaneGeometry(22,30,36,34),q=G.attributes.position; // throw over the seat and front edge
+ for(let i=0;i<q.count;i++){const u=q.getX(i),v=q.getY(i)+15,x=W/4+u+Math.sin(v*.35)*1.2,w=Math.sin(u*.9+Math.sin(v*.25)*1.5)*.5;
+   if(v<19)q.setXYZ(i,x,H+1.1+w,F-18.4+v);else q.setXYZ(i,x,H+1.1-(v-19)*.8,F+1.3+w*.5)}
+ G.computeVertexNormals();add(g,new THREE.Mesh(G,M('#dcc9c4',{side:THREE.DoubleSide,roughness:1})),0,0,0,'Throw').receiveShadow=false;
+ box(g,M('#c3202b',{roughness:.4}),[-W/4-3,H,B+cm(ds[0])-12],[-W/4+2,H+1.7,B+cm(ds[0])-8],.8,'Controller');return g};
+const full=lounge('Two chaises',[151,151]),mix=lounge('Seat + chaise',[99,151]);
 
 const table=piece('Mirage coffee table',cm(120),cm(60),60.8,79.5,Math.PI/2);
 {const w=cm(120)/2,d=cm(60)/2,h=cm(44.5),ss=M('#d5d7dc',{metalness:.35,roughness:.2}),gl=M('#bfe0dc',{transparent:true,opacity:.32,roughness:.05,metalness:.1});
@@ -256,9 +251,9 @@ tog('led',v=>{led=v;light()});tog('day',v=>{day=v;light()});tog('dim',v=>{dimG.v
 const half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.rotation.y)),{w,d}=g.userData;return[(w*c+d*s)/2,(w*s+d*c)/2]};
 /* Layouts: [x, z, turn, flip] by piece. Layout 0 is where the pieces are built; null means it has no good spot and is left out. */
 const LAY=[Object.fromEntries(pieces.map(g=>[g.name,[...g.userData.home,1]])),{}];
-LAY[0]['JYSK FALSLEV'][3]=-1;
-LAY[1]={...LAY[0],'KIVIK loveseat':null,'KIVIK footstool':null};LAY[0]['JYSK FALSLEV']=null;
-let lay=0;const KEY=()=>'living3d.v7.'+lay;
+LAY[1]={...LAY[0],'Two chaises':null};LAY[0]['Seat + chaise']=null;
+LAY[0]['Desk chair']=[87.5,29,.1,1]; // tucked in: the two chaises leave about 20 in behind the desk
+let lay=0;const KEY=()=>'living3d.v8.'+lay;
 const place=(g,v)=>{g.position.set(v[0],0,v[1]);g.rotation.y=v[2];g.scale.x=v[3]===-1?-1:1};
 const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(Object.fromEntries(pieces.map(g=>[g.name,[g.position.x,g.position.z,g.rotation.y,g.scale.x]]))))}catch(e){}};
 function setLay(n){lay=n;let s={};try{s=JSON.parse(localStorage.getItem(KEY())||'{}')}catch(e){}
@@ -270,8 +265,8 @@ function clamp(g){const[a,b]=half(g);let x=Math.min(X-a,Math.max(a,g.position.x)
   g.position.x=x;g.position.z=z}
 let cur=null;const ring=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#ffffff',depthTest:false,transparent:true}));ring.visible=false;scene.add(ring);
 function pick(g){cur=g;ring.visible=!!g;$('sel').hidden=!g;if(!g)return;const{w,d,name}=g.userData,q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>new THREE.Vector3(i*w/2,.5,j*d/2).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y).add(g.position));
-  ring.geometry.setFromPoints(q);$('sn').textContent=name;$('flip').hidden=g!==jy;const[a,b]=half(g);
-  $('ss').textContent=`${[rug,love,foot,jy,table].includes(g)?'':'About '}${Math.round(Math.max(w,d))} × ${Math.round(Math.min(w,d))} in, ${Math.round(g.position.z-b)} in from window, ${Math.round(Z-g.position.z-b)} in to transom wall`}
+  ring.geometry.setFromPoints(q);$('sn').textContent=name;$('flip').hidden=g!==mix;const[a,b]=half(g);
+  $('ss').textContent=`${[rug,full,mix,table].includes(g)?'':'About '}${Math.round(Math.max(w,d))} × ${Math.round(Math.min(w,d))} in, ${Math.round(g.position.z-b)} in from window, ${Math.round(Z-g.position.z-b)} in to transom wall`}
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(),pt=new THREE.Vector3(),off=new THREE.Vector3();let drag=null,moved=false,down=[0,0];
 const aim=e=>{const b=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)};
 canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary){if(drag){drag=null;ctl.enabled=true}return}down=[e.clientX,e.clientY];moved=false;aim(e);

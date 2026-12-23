@@ -15,4 +15,4 @@ Floor plan dimensions live in the `B1` object at the top of the script, in inche
 `living-room.html` is a to-scale 3D model of the living room (three.js from a CDN, so it needs a connection). Same room as the 3D file `living-room.glb`, which is in metres and opens in Blender, SketchUp and most viewers.
 
 - Measured on site: the `MEASURED` object at the top of the script, in inches
-- Estimated from photo perspective: `EST` (ceiling height, blind positions) and the desk, chair and decor. The KIVIK, JYSK, Mirage and rug pieces use the listed product sizes. The end wall depth and TV niche footprint come from the B1 plan
+- Estimated from photo perspective: `EST` (ceiling height, blind positions) and the desk, chair and decor. The SÖDERHAMN, Mirage and rug pieces use the listed product sizes. The end wall depth and TV niche footprint come from the B1 plan
