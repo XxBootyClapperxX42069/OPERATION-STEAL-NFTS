@@ -18,6 +18,7 @@ main{flex:1;min-height:0;position:relative;overflow:hidden}
 header{position:absolute;left:16px;top:14px;right:16px;pointer-events:none}
 h1{font:600 32px/1.05 Lora,Palatino,Georgia,serif;margin:0}
 header p{margin:4px 0 0;color:var(--muted);max-width:44ch;font-size:15px}
+#lays{pointer-events:auto;margin-top:10px;width:auto!important;flex-wrap:nowrap}#lays button{flex:none!important;padding:0 14px!important}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;left:0;top:0;padding:2px 9px;border-radius:12px;background:#fff;color:#1a0c10;font-weight:600;font-size:14px;white-space:nowrap}
 #tags span.est{background:#1a0c10;color:var(--sand);border:1px dashed var(--sand)}
@@ -36,7 +37,7 @@ button:focus-visible,#view:focus-visible{outline:2px solid var(--hot);outline-of
 <main>
   <canvas id="view" tabindex="0" aria-label="3D model of the living room. Drag to orbit, pinch or scroll to zoom, drag furniture to move it."></canvas>
   <div id="tags"></div>
-  <header><h1>Living room</h1><p id="hint">Loading the 3D engine…</p></header>
+  <header><h1>Living room</h1><p id="hint">Loading the 3D engine…</p><div class="g" id="lays" role="group" aria-label="Layout"><button data-l="0" aria-pressed="false">Desk on window</button><button data-l="1" aria-pressed="true">Desk turned</button></div></header>
   <div id="sel" hidden><div><b id="sn"></b><small id="ss"></small></div><button id="flip">Flip</button><button id="rot">Rotate</button><button id="put">Put back</button></div>
 </main>
 <footer>
@@ -233,21 +234,29 @@ const y=H+2;
 dl([0,y,0],[C,y,0],'10′'); dl([C,y,0],[C,y,F],'29½″',false,-15); dl([C,y,F],[X,y,F],'24″',false,15); dl([X,y,F],[X,y,Z],'about 7′ 6″',true); dl([13,1,0],[13,1,Z],'10′ deep'); dl([X0,y,Z],[X,y,Z],'8′ 7″'); dl([0,0,1],[0,H,1],'about 9′',true);
 
 /* ---------- Camera views ---------- */
-const V={corner:{p:[-120,205,225],t:[76,30,56],f:42},photo:{p:[11.3,61,113],t:[81.3,29.4,40],f:84,roll:1},desk:{p:[46,64,92],t:[90,34,4],f:66},couch:{p:[8,70,14],t:[104,18,88],f:62},tv:{p:[112,50,95],t:[-10,34,48],f:58},top:{p:[72,370,61],t:[72,0,60],f:34}};
-let fly=null;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const V={corner:{p:[-120,205,225],t:[76,30,56],f:42},photo:{p:[11.3,61,113],t:[81.3,29.4,40],f:84,roll:1},desk:{p:[46,64,92],t:[90,34,4],f:66},desk1:{p:[22,68,78],t:[106,34,34],f:60},couch:{p:[8,70,14],t:[104,18,88],f:62},tv:{p:[112,50,95],t:[-10,34,48],f:58},top:{p:[72,370,61],t:[72,0,60],f:34}};
+let fly=null,cv='corner';const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fit(v){const a=cam.aspect,p=new THREE.Vector3(...v.p),t=new THREE.Vector3(...v.t);let f=v.f;
   if(v===V.corner||v===V.top)p.sub(t).multiplyScalar(Math.max(1,(v===V.top?1.25:1.12)/a)).add(t); else if(a<1.33)f=Math.min(98,2*Math.atan(Math.tan(f*Math.PI/360)*Math.min(1.33/a,1.35))*180/Math.PI);
   return{p,t,f}}
-function go(n,now){hint.hidden=n!=='corner';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));const e=fit(V[n]);ctl.maxDistance=900;
+function go(n,now){hint.hidden=n!=='corner';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));cv=n;const e=fit(n==='desk'&&lay===1?V.desk1:V[n]);ctl.maxDistance=900;
   if(now||still){cam.position.copy(e.p);ctl.target.copy(e.t);cam.fov=e.f;cam.updateProjectionMatrix();fly=null}else fly={s:performance.now(),p:cam.position.clone(),t:ctl.target.clone(),f:cam.fov,e}}
 $('views').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
 const tog=(id,fn)=>$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on)};
 tog('led',v=>{led=v;light()});tog('day',v=>{day=v;light()});tog('dim',v=>{dimG.visible=v;$('tags').hidden=!v});tog('rugb',v=>{rug.visible=v;if(cur===rug)pick(null)});tog('fur',v=>{furn.visible=v;pick(null)});
 
 /* ---------- Move furniture ---------- */
-const KEY='living3d.v5',half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.rotation.y)),{w,d}=g.userData;return[(w*c+d*s)/2,(w*s+d*c)/2]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(pieces.map(g=>[g.name,[g.position.x,g.position.z,g.rotation.y,g.scale.x]]))))}catch(e){}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');pieces.forEach(g=>{const v=s[g.name];if(Array.isArray(v)&&v.every(Number.isFinite)){g.position.set(v[0],0,v[1]);g.rotation.y=v[2];if(v[3]===-1)g.scale.x=-1}})}catch(e){}
+const half=g=>{const s=Math.abs(Math.sin(g.rotation.y)),c=Math.abs(Math.cos(g.rotation.y)),{w,d}=g.userData;return[(w*c+d*s)/2,(w*s+d*c)/2]};
+/* Layouts: [x, z, turn, flip] by piece. Layout 0 is where the pieces are built; null means it has no good spot and is left out. */
+const LAY=[Object.fromEntries(pieces.map(g=>[g.name,[...g.userData.home,1]])),{}];
+LAY[1]={...LAY[0],'Desk':[C-12.7,34,-Math.PI/2,1],'Desk chair':[83.5,36,-Math.PI/2+.1,1],'KIVIK couch + chaise':[...sofa.userData.home,-1],'Mirage coffee table':null};
+let lay=1;const KEY=()=>'living3d.v6.'+lay;
+const place=(g,v)=>{g.position.set(v[0],0,v[1]);g.rotation.y=v[2];g.scale.x=v[3]===-1?-1:1};
+const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(Object.fromEntries(pieces.map(g=>[g.name,[g.position.x,g.position.z,g.rotation.y,g.scale.x]]))))}catch(e){}};
+function setLay(n){lay=n;let s={};try{s=JSON.parse(localStorage.getItem(KEY())||'{}')}catch(e){}
+  pieces.forEach(g=>{const h=LAY[n][g.name],v=s[g.name];g.userData.out=!h;g.visible=!!h&&(g!==rug||$('rugb').getAttribute('aria-pressed')==='true');if(h)place(g,Array.isArray(v)&&v.every(Number.isFinite)?v:h)});
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===n))}
+setLay(1);$('lays').onclick=e=>{const n=e.target.dataset.l;if(n){pick(null);setLay(+n);if(cv==='desk')go('desk')}};
 function clamp(g){const[a,b]=half(g);let x=Math.min(X-a,Math.max(a,g.position.x)),z=Math.min(Z-b,Math.max(b,g.position.z));
   if(x+a>C&&z-b<F){const dx=x+a-C,dz=F-(z-b);if(dx<dz)x-=dx;else z+=dz} // stay out of the column
   g.position.x=x;g.position.z=z}
@@ -267,7 +276,7 @@ const up=e=>{if(!e.isPrimary)return;if(drag){drag=null;ctl.enabled=true;if(moved
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 $('rot').onclick=()=>{cur.rotation.y-=Math.PI/2;clamp(cur);pick(cur);save()};
 $('flip').onclick=()=>{cur.scale.x*=-1;pick(cur);save()};
-$('put').onclick=()=>{const[x,z,r]=cur.userData.home;cur.position.set(x,0,z);cur.rotation.y=r;cur.scale.x=1;pick(cur);save()};
+$('put').onclick=()=>{place(cur,LAY[lay][cur.name]);pick(cur);save()};
 canvas.addEventListener('keydown',e=>{const s=e.shiftKey?6:1,k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(e.key==='Escape')pick(null);if(k&&cur){e.preventDefault();cur.position.x+=k[0];cur.position.z+=k[1];clamp(cur);pick(cur);save()}});
 
 /* ---------- Loop ---------- */
@@ -281,7 +290,7 @@ R.setAnimationLoop(now=>{
   if(dimG.visible){const w=canvas.clientWidth,h=canvas.clientHeight;tags.forEach(([e,p,dy])=>{tmp.copy(p).project(cam);const ok=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1;e.style.visibility=ok?'':'hidden';if(ok)e.style.transform=`translate(${(tmp.x+1)*w/2}px,${(1-tmp.y)*h/2+dy}px) translate(-50%,-50%)`})}
 });
 hint.textContent='Drag to look around. Tap furniture, then drag to move it. Dashed sizes are estimates.';
-window.room3d={THREE,scene,room,furn,cam,go,pieces}; // for tests and model export
+window.room3d={THREE,scene,room,furn,cam,go,pieces,setLay}; // for tests and model export
 </script>
 </body>
 </html>
